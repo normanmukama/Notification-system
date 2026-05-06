@@ -1,0 +1,745 @@
+basePath: /api/v1
+definitions:
+  github_com_SMSONE_notification-system_internal_domain.APIError:
+    properties:
+      code:
+        type: string
+      details:
+        additionalProperties: true
+        type: object
+      message:
+        type: string
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.APIResponse:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+      meta:
+        $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.ResponseMeta'
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.CreateWebhookRequest:
+    properties:
+      active:
+        example: true
+        type: boolean
+      description:
+        example: HR System webhook for staff events
+        type: string
+      event_types:
+        example:
+        - staff.created
+        - staff.updated
+        - staff.deleted
+        items:
+          type: string
+        minItems: 1
+        type: array
+      retry_config:
+        $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.RetryConfig'
+      secret:
+        example: your-secret-key-for-signature-verification
+        type: string
+      url:
+        example: https://your-app.com/api/webhooks/notifications
+        type: string
+    required:
+    - event_types
+    - url
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.Delivery:
+    properties:
+      attempt:
+        type: integer
+      created_at:
+        type: string
+      delivered_at:
+        type: string
+      duration_ms:
+        type: integer
+      error_message:
+        type: string
+      event_id:
+        type: string
+      id:
+        type: string
+      next_retry_at:
+        type: string
+      request_body:
+        items:
+          type: integer
+        type: array
+      request_headers:
+        items:
+          type: integer
+        type: array
+      response_body:
+        type: string
+      response_headers:
+        items:
+          type: integer
+        type: array
+      response_status_code:
+        type: integer
+      status:
+        $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.DeliveryStatus'
+      updated_at:
+        type: string
+      webhook_id:
+        type: string
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.DeliveryStatus:
+    enum:
+    - pending
+    - success
+    - failed
+    - retrying
+    type: string
+    x-enum-varnames:
+    - DeliveryStatusPending
+    - DeliveryStatusSuccess
+    - DeliveryStatusFailed
+    - DeliveryStatusRetrying
+  github_com_SMSONE_notification-system_internal_domain.Event:
+    properties:
+      created_at:
+        type: string
+      event_type:
+        type: string
+      id:
+        type: string
+      idempotency_key:
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      payload:
+        items:
+          type: integer
+        type: array
+    required:
+    - event_type
+    - payload
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.HealthCheck:
+    properties:
+      checks:
+        additionalProperties:
+          type: boolean
+        type: object
+      status:
+        type: string
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.PublishEventRequest:
+    properties:
+      event_type:
+        example: staff.created
+        type: string
+      idempotency_key:
+        example: staff-456-creation
+        type: string
+      metadata:
+        type: object
+      payload:
+        type: object
+    required:
+    - event_type
+    - payload
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.ResponseMeta:
+    properties:
+      request_id:
+        type: string
+      timestamp:
+        type: string
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.RetryConfig:
+    properties:
+      backoff_multiplier:
+        example: 2
+        minimum: 1
+        type: number
+      initial_delay_seconds:
+        example: 60
+        minimum: 1
+        type: integer
+      max_attempts:
+        example: 5
+        maximum: 10
+        minimum: 1
+        type: integer
+      timeout_seconds:
+        example: 30
+        maximum: 300
+        minimum: 1
+        type: integer
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.TestWebhookResult:
+    properties:
+      duration_ms:
+        type: integer
+      error_message:
+        type: string
+      response_body:
+        type: string
+      response_status_code:
+        type: integer
+      success:
+        type: boolean
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.UpdateWebhookRequest:
+    properties:
+      active:
+        type: boolean
+      description:
+        type: string
+      event_types:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      retry_config:
+        $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.RetryConfig'
+      secret:
+        type: string
+      url:
+        type: string
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.Webhook:
+    properties:
+      active:
+        type: boolean
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      description:
+        type: string
+      event_types:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      id:
+        type: string
+      retry_config:
+        $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.RetryConfig'
+      secret:
+        type: string
+      updated_at:
+        type: string
+      url:
+        type: string
+    required:
+    - event_types
+    - url
+    type: object
+  github_com_SMSONE_notification-system_internal_domain.WebhookList:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.Webhook'
+        type: array
+      has_more:
+        type: boolean
+      limit:
+        type: integer
+      next_cursor:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@notification-system.com
+    name: API Support
+  description: A production-ready webhook delivery system for event notifications
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Event Notification System API
+  version: "1.0"
+paths:
+  /events:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Publish an event to be delivered to all matching webhooks
+        The event will be saved and asynchronously delivered to all webhooks subscribed to the event_type
+        Returns 202 Accepted immediately while delivery happens in the background
+
+        Example - Staff Created Event:
+        {
+        "event_type": "staff.created",
+        "idempotency_key": "staff-456-creation",
+        "metadata": {"source": "school-management", "user_id": "admin-123"},
+        "payload": {"staff_id": 456, "name": "Jane Smith", "email": "jane@school.com", "position": "Math Teacher"}
+        }
+
+        Example - Order Placed Event:
+        {
+        "event_type": "order.placed",
+        "idempotency_key": "order-789-placed",
+        "payload": {"order_id": 789, "customer_id": 123, "total_amount": 299.99, "currency": "USD"}
+        }
+
+        Example - User Registration:
+        {
+        "event_type": "user.registered",
+        "payload": {"user_id": 555, "email": "john@example.com", "username": "johndoe"}
+        }
+      parameters:
+      - description: Event publish request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.PublishEventRequest'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Event accepted for delivery
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.Event'
+              type: object
+        "400":
+          description: Invalid request body or validation error
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+        "409":
+          description: Duplicate idempotency key
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: Publish event
+      tags:
+      - events
+  /events/{id}/deliveries:
+    get:
+      description: |-
+        Get all delivery attempts for a specific event. Shows webhook delivery status, responses, retry information, and errors.
+
+        **What you'll see:**
+        - All webhook delivery attempts for this event
+        - Delivery status (success, failed, retrying, pending)
+        - HTTP response codes and bodies
+        - Error messages for failed deliveries
+        - Retry timing information
+        - Duration of each delivery attempt
+      parameters:
+      - description: Event ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of delivery attempts
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.Delivery'
+                  type: array
+              type: object
+        "400":
+          description: Invalid event ID
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+        "404":
+          description: Event not found
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: Get event deliveries
+      tags:
+      - events
+  /health/live:
+    get:
+      description: Check if the service is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.HealthCheck'
+      summary: Liveness check
+      tags:
+      - health
+  /health/ready:
+    get:
+      description: Check if the service is ready to accept requests (checks database
+        and Redis connectivity)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.HealthCheck'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.HealthCheck'
+      summary: Readiness check
+      tags:
+      - health
+  /metrics:
+    get:
+      description: |-
+        Get Prometheus metrics for monitoring and observability. Returns metrics in Prometheus text format.
+
+        **Available Metrics:**
+        - `http_requests_total` - Total HTTP requests by method, path, status
+        - `http_request_duration_seconds` - HTTP request latency histogram
+        - `http_response_size_bytes` - HTTP response size histogram
+        - `webhook_deliveries_total` - Webhook deliveries by status
+        - `webhook_delivery_duration_seconds` - Webhook delivery latency
+        - `webhook_retries_total` - Webhook retry attempts
+        - `events_published_total` - Total events published
+        - `event_delivery_queue_size` - Events in delivery queue
+        - `dispatcher_active_workers` - Number of active dispatcher workers
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: Prometheus metrics in text format
+          schema:
+            type: string
+      summary: Prometheus metrics
+      tags:
+      - monitoring
+  /webhooks:
+    get:
+      description: List all webhook subscriptions with pagination and filtering
+      parameters:
+      - description: Pagination cursor
+        in: query
+        name: cursor
+        type: string
+      - description: Number of results per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      - description: Filter by event type
+        in: query
+        name: event_type
+        type: string
+      - description: Filter by active status
+        in: query
+        name: active
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.WebhookList'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: List webhooks
+      tags:
+      - webhooks
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Register a new webhook to receive event notifications
+        Subscribe your application to receive HTTP POST notifications when specific events occur
+
+        **What is a webhook?**
+        A webhook is like a phone number - you register it once, and the system calls it whenever something happens.
+
+        **Example 1 - HR System subscribes to staff events:**
+        {
+        "url": "https://hr-system.com/api/webhooks/staff",
+        "event_types": ["staff.created", "staff.updated", "staff.deleted"],
+        "description": "HR System webhook for staff lifecycle events",
+        "secret": "hr-secret-key-123",
+        "active": true
+        }
+
+        **Example 2 - Email service subscribes to user events:**
+        {
+        "url": "https://email-service.com/webhooks/notifications",
+        "event_types": ["user.registered", "user.verified"],
+        "description": "Email notification service"
+        }
+
+        **Example 3 - Payroll system with custom retry config:**
+        {
+        "url": "https://payroll.company.com/api/webhooks",
+        "event_types": ["staff.created"],
+        "description": "Payroll system - new employee onboarding",
+        "retry_config": {
+        "max_attempts": 3,
+        "initial_delay_seconds": 30,
+        "backoff_multiplier": 2.0,
+        "timeout_seconds": 45
+        }
+        }
+
+        **Notes:**
+        - URL must use HTTPS for security
+        - Subscribe to one or multiple event types
+        - Secret is used to sign webhook payloads (HMAC-SHA256) for verification
+        - Default retry config: 5 attempts, 60s initial delay, 2x backoff, 30s timeout
+        - Set active=false to temporarily pause notifications without deleting webhook
+      parameters:
+      - description: Webhook creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.CreateWebhookRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Webhook created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.Webhook'
+              type: object
+        "400":
+          description: Invalid request body or validation error
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+        "500":
+          description: Internal server error
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: Create webhook subscription
+      tags:
+      - webhooks
+  /webhooks/{id}:
+    delete:
+      description: Soft delete a webhook subscription
+      parameters:
+      - description: Webhook ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: Delete webhook
+      tags:
+      - webhooks
+    get:
+      description: Get details of a specific webhook by ID
+      parameters:
+      - description: Webhook ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.Webhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: Get webhook
+      tags:
+      - webhooks
+    put:
+      consumes:
+      - application/json
+      description: Update an existing webhook subscription
+      parameters:
+      - description: Webhook ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Webhook update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.UpdateWebhookRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.Webhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: Update webhook
+      tags:
+      - webhooks
+  /webhooks/{id}/test:
+    post:
+      consumes:
+      - application/json
+      description: Send a test event to a webhook to validate the endpoint
+      parameters:
+      - description: Webhook ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Test payload (optional)
+        in: body
+        name: payload
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.TestWebhookResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/github_com_SMSONE_notification-system_internal_domain.APIError'
+              type: object
+      summary: Test webhook
+      tags:
+      - webhooks
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    description: 'JWT Authorization header using the Bearer scheme. Example: "Bearer
+      {token}"'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

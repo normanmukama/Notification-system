@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  notification-api:
+    build: .
+    container_name: notification-api
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=notification-postgres
+      - DB_PORT=5432
+      - DB_USER=notification
+      - DB_PASSWORD=notification
+      - DB_NAME=notification_system
+      - REDIS_HOST=notification-redis
+      - REDIS_PORT=6379
+      - REDIS_ENABLED=false
+      - RABBITMQ_URL=amqp://guest:guest@notification-rabbitmq:5672/
+      - RABBITMQ_ENABLED=false
+      - LOG_LEVEL=info
+      - LOG_FORMAT=json
+    depends_on:
+      notification-postgres:
+        condition: service_healthy
+    networks:
+      - notification-network
+
+  notification-postgres:
+    image: postgres:17-alpine
+    container_name: notification-postgres
+    environment:
+      - POSTGRES_USER=notification
+      - POSTGRES_PASSWORD=notification
+      - POSTGRES_DB=notification_system
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notification"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - notification-network
+
+  notification-redis:
+    image: redis:8-alpine
+    container_name: notification-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - notification-network
+
+  notification-rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: notification-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - notification-network
+
+networks:
+  notification-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:
